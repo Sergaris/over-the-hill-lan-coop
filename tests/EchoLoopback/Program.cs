@@ -10,7 +10,7 @@ namespace OthLan
     class Cfg<T> { public T Value; }
     static class Plugin
     {
-        public const string Version = "0.2.9";
+        public const string Version = "0.2.10";
         public static Cfg<int> Port = new() { Value = 27315 };
         public static Cfg<string> ClientId = new() { Value = "echotest" };
         public static Cfg<int> PlayerCount = new() { Value = 4 };
@@ -21,10 +21,10 @@ namespace OthLan
             public static void LogError(string s) => Console.WriteLine(s);
         }
     }
-    static class BuildLock { public static string CurrentBuildId = "26790649"; }
+    static class BuildLock { public static string CurrentBuildId = "27479565"; }
     static class BuildGate
     {
-        public static string BuildKey = "26790649";
+        public static string BuildKey = "27479565";
         public static string GaHash = "";
         public static string FusionVersion = "2.1.3.0";
     }
