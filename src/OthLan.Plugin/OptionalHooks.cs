@@ -10,7 +10,7 @@ namespace OthLan;
 /// 0.1.7: game-side detours that are NOT needed for LAN itself (own-car authority, main-menu button, self-test outage).
 /// Each one is resolved by name through the interop MethodInfo* and is only applied if it is safe for this build:
 ///  * supported build (hash match): the RVA must equal the manifest's "optionalRva" entry;
-///  * unverified build: the code signature must equal the manifest's "optionalSig" entry.
+///  * unverified build: the code signature must equal an "optionalSig" recorded for that hook on any known build.
 /// Anything else (missing method, other code) just disables that feature: no crash, LAN keeps working, F7 stays.
 /// </summary>
 internal static unsafe class OptionalHooks
@@ -39,10 +39,10 @@ internal static unsafe class OptionalHooks
             }
             else
             {
-                string expSig = null;
-                foreach (var kb in BuildLock.Known) if (kb.OptionalSig.TryGetValue(key, out expSig)) break;
+                var known = new List<string>();
+                foreach (var kb in BuildLock.Known) if (kb.OptionalSig.TryGetValue(key, out var expSig)) known.Add(expSig);
                 var sig = BuildGate.SigAt(fn);
-                if (expSig == null || sig != expSig) { Status[key] = $"code changed ({sig} != {expSig ?? "none"})"; return IntPtr.Zero; }
+                if (!GateLogic.AnyOptionalSig(sig, known)) { Status[key] = $"code changed ({sig} != {(known.Count == 0 ? "none" : string.Join("|", known))})"; return IntPtr.Zero; }
             }
             Status[key] = "ok";
             Plugin.L.LogInfo($"[Hooks] optional {key} -> RVA 0x{rva:X}");

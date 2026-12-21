@@ -317,21 +317,24 @@ internal static unsafe class Autopilot
             INativeDetour.CreateAndApply(pFow, _fowHook, out _fowOrig),
             INativeDetour.CreateAndApply(pIn, _inHook, out _inOrig),
         };
-        Plugin.L.LogWarning("[Autopilot] save writes suppressed for this process; scripted input hook installed");
+        _handbrakeOff = FusionLayout.TryField("Assembly-CSharp.dll", "", "VehicleInput", "handbrakeState");
+        _buttonsOff = FusionLayout.TryField("Assembly-CSharp.dll", "", "NetworkInputData", "Buttons");
+        Plugin.L.LogWarning($"[Autopilot] save writes suppressed for this process; scripted input hook installed; handbrakeState=0x{_handbrakeOff:X} NetworkInputData.Buttons=0x{_buttonsOff:X}");
     }
+    static int _handbrakeOff = -1, _buttonsOff = -1;
 
     /// <summary>NetworkInput is 16 bytes (uint* _ptr, int _wordCount) so x64 passes it by hidden pointer. Data = _ptr + 1 word;
     /// NetworkInputData: +0 InputFlags, +4 Steering, +8 Throttle, +0xC Brake.</summary>
     static void OnInputDetour(IntPtr self, IntPtr runner, IntPtr input, IntPtr mi)
     {
-        // VehicleInput.handbrakeState (+0x80): 2 = ExternallyEngaged (set at spawn). The game releases it in
+        // VehicleInput.handbrakeState (resolved by name): 2 = ExternallyEngaged (set at spawn). The game releases it in
         // UpdateHandbrakeInput when throttle > 0 at that moment; our throttle is written after, so release it first.
-        if (Driving && self != IntPtr.Zero && *(int*)((byte*)self + 0x80) == 2) { *(int*)((byte*)self + 0x80) = 0; HandbrakeReleases++; }
+        if (Driving && self != IntPtr.Zero && _handbrakeOff >= 0 && *(int*)((byte*)self + _handbrakeOff) == 2) { *(int*)((byte*)self + _handbrakeOff) = 0; HandbrakeReleases++; }
         var prevSteer = _prevSteerOff > 0 && self != IntPtr.Zero ? *(float*)((byte*)self + _prevSteerOff) : 0f;   // before the game's own smoothing
         _inOrig(self, runner, input, mi);
-        if (_releaseWinchFrames > 0 && input != IntPtr.Zero && *(uint**)input != null)
-        {   // NetworkInputData.Buttons (+0x18), bit VehicleButtons.ReleaseWinch: the player's "release winch" press
-            *(int*)((byte*)(*(uint**)input + 1) + 0x18) |= 1 << (int)NetworkInputData.VehicleButtons.ReleaseWinch;
+        if (_releaseWinchFrames > 0 && _buttonsOff >= 0 && input != IntPtr.Zero && *(uint**)input != null)
+        {   // NetworkInputData.Buttons (resolved by name; 0x18 before Winter Update, 0x14 after SelectedManualGear was removed)
+            *(int*)((byte*)(*(uint**)input + 1) + _buttonsOff) |= 1 << (int)NetworkInputData.VehicleButtons.ReleaseWinch;
             _releaseWinchFrames--;
         }
         if (!Driving || input == IntPtr.Zero) return;
