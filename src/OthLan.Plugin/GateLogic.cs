@@ -80,6 +80,14 @@ public static class GateLogic
         return string.Join(";", list.Skip(Math.Max(0, list.Count - keep)));
     }
 
+    /// <summary>True when <paramref name="sig"/> equals any recorded optional signature. Builds may disagree after a game patch.</summary>
+    public static bool AnyOptionalSig(string sig, IEnumerable<string> known)
+    {
+        if (string.IsNullOrEmpty(sig) || known == null) return false;
+        foreach (var k in known) if (k == sig) return true;
+        return false;
+    }
+
     /// <summary>Key that host and client compare: the supported buildId, else "ga:" + GameAssembly hash prefix.</summary>
     public static string BuildKey(string supportedBuildId, string gameAssemblyHash) =>
         !string.IsNullOrEmpty(supportedBuildId) ? supportedBuildId : "ga:" + (gameAssemblyHash ?? "?").Substring(0, Math.Min(16, (gameAssemblyHash ?? "?").Length));

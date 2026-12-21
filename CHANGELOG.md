@@ -2,6 +2,21 @@
 
 All notable changes. Versions follow `MAJOR.MINOR.PATCH`; host and clients must run the same version.
 
+## 0.2.10
+
+Both players need 0.2.10. From 0.1.8.1+ the in-game updater offers this release.
+
+- Works with the Steam Winter Update (build 27479565, 17 Dec 2026).
+- Input field offsets (`NetworkInputData.Buttons`, `VehicleInput.handbrakeState`, own-car fresh input) are read by name, so the Winter layout change does not write the wrong field.
+- On an unverified game build, an optional hook is installed when its code matches any recorded build, not only the first one in the manifest.
+
+## 0.2.10 — изменения
+
+У обоих игроков должна быть 0.2.10. С 0.1.8.1+ обновление предложит меню.
+
+- Работает с зимним обновлением Steam (сборка 27479565, 17.12.2026).
+- Смещения полей ввода (`NetworkInputData.Buttons`, `VehicleInput.handbrakeState`, свежий ввод своей машины) читаются по имени, поэтому зимняя смена раскладки не пишет в чужое поле.
+- На непроверенной сборке игры необязательный хук ставится, если его код совпал с любой записанной сборкой, а не только с первой в манифесте.
 ## 0.2.9
 
 Both players need 0.2.9. From 0.1.8.1+ the in-game updater offers this release.

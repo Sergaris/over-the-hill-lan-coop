@@ -34,7 +34,17 @@ internal static unsafe class OwnLocal
     // is consumed. Written into FusionPlayer.CurrentFrameInput (words 1..3) which VPP reads during the step.
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void OnInputFn(IntPtr self, IntPtr runner, IntPtr input, IntPtr mi);
     static OnInputFn _onInput; static IntPtr _onInputMi; static bool _inputTried;
-    const int ViSaveFrom = 0x68, ViSaveLen = 0x38;   // VehicleInput.buttons .. selectedGear (button/edge state)
+    // VehicleInput instance tail from buttons through the last input/cache field. Resolved by name: Winter Update
+    // 27479565 removed selectedGear and the gear-edge flags and appended cachedWheel / cachedWheelModel.
+    static readonly string[] ViTailFields =
+    {
+        "buttons", "AttachWinchRequested", "controlSettingsState", "handbrakeState", "<HeadlightsMode>k__BackingField",
+        "prevFrameSteering", "prevFrameThrottle", "prevFrameBrake",
+        "toggleHiLowPressedLastFrame", "gearUpWasPressedLastFrame", "gearDownWasPressedLastFrame",
+        "parkingBrakeWasPressedLastFrame", "selectedGear", "cachedWheel", "cachedWheelModel",
+    };
+    const int ViSaveMax = 256;
+    static int _saveFrom = -1, _saveLen;
     const string K_In = "VehicleInput::OnInput(NetworkRunner,NetworkInput)";
     static IntPtr _inBuf, _inStruct; static VehicleInput _vi; static IntPtr _viFor;
     public static int InputRefreshes, InputErrors;
@@ -53,30 +63,49 @@ internal static unsafe class OwnLocal
             if (fn == IntPtr.Zero) { Plugin.L.LogWarning("[OwnLocal] fresh input unavailable: local steps keep the last input"); return; }
             _onInput = Marshal.GetDelegateForFunctionPointer<OnInputFn>(fn);
             _inBuf = Marshal.AllocHGlobal(4 * 64); _inStruct = Marshal.AllocHGlobal(16);
+            if (!ResolveVehicleInputTail()) { _onInput = null; Plugin.L.LogWarning("[OwnLocal] fresh input unavailable: VehicleInput tail not resolved"); return; }
             var s = FusionLayout.TryField("Assembly-CSharp.dll", "", "VehicleInput", "prevFrameSteering");
             var b = FusionLayout.TryField("Assembly-CSharp.dll", "", "VehicleInput", "prevFrameBrake");
-            if (s >= ViSaveFrom && b > s && b + 4 <= ViSaveFrom + ViSaveLen) { _smoothFrom = s; _smoothTo = b + 4; }
-            if (_smoothFrom >= 0) Plugin.L.LogInfo($"[OwnLocal] fresh input: steering smoothing 0x{s:X}..0x{b + 4:X} kept");
+            if (s >= _saveFrom && b > s && b + 4 <= _saveFrom + _saveLen) { _smoothFrom = s; _smoothTo = b + 4; }
+            if (_smoothFrom >= 0) Plugin.L.LogInfo($"[OwnLocal] fresh input: save VehicleInput 0x{_saveFrom:X}+0x{_saveLen:X}, steering smoothing 0x{s:X}..0x{b + 4:X} kept");
             else Plugin.L.LogWarning($"[OwnLocal] fresh input: steering smoothing NOT found (0x{s:X}..0x{b + 4:X}): wheel may not turn in local steps");
         }
         catch (Exception e) { _onInput = null; Plugin.L.LogWarning($"[OwnLocal] input init: {e.Message}"); }
     }
+
+    /// <summary>Byte range of VehicleInput fields that a synthetic OnInput may change. Missing names are skipped so one binary covers old and Winter builds.</summary>
+    static bool ResolveVehicleInputTail()
+    {
+        _saveFrom = -1; _saveLen = 0;
+        if (!FusionLayout.TryFieldSpan("Assembly-CSharp.dll", "", "VehicleInput", "buttons", out var start, out var buttonsSize)) return false;
+        var end = start + buttonsSize;
+        foreach (var name in ViTailFields)
+        {
+            if (!FusionLayout.TryFieldSpan("Assembly-CSharp.dll", "", "VehicleInput", name, out var off, out var size)) continue;
+            if (off < start) continue;
+            if (off + size > end) end = off + size;
+        }
+        var len = end - start;
+        if (len <= 0 || len > ViSaveMax) return false;
+        _saveFrom = start; _saveLen = len;
+        return true;
+    }
     static void RefreshInput()
     {
         if (!Plugin.OwnLocalFreshInput.Value) return;
-        InitInput(); if (_onInput == null) return;
+        InitInput(); if (_onInput == null || _saveFrom < 0 || _saveLen <= 0) return;
         var own = OwnCar.Own; var r = OwnCar.Runner; if (own == null || r == null || own.Ptr == null) return;
         try
         {
             if (_viFor != own.Pointer) { _vi = own.GetComponentInChildren<VehicleInput>() ?? UnityEngine.Object.FindObjectOfType<VehicleInput>(); _viFor = own.Pointer; }
             if (_vi == null) return;
             var vi = (byte*)_vi.Pointer;
-            var save = stackalloc byte[ViSaveLen]; for (int i = 0; i < ViSaveLen; i++) save[i] = vi[ViSaveFrom + i];   // buttons .. selectedGear
+            var save = stackalloc byte[ViSaveMax]; for (int i = 0; i < _saveLen; i++) save[i] = vi[_saveFrom + i];
             var buf = (uint*)_inBuf; for (int i = 0; i < 64; i++) buf[i] = 0;
             *(IntPtr*)_inStruct = _inBuf; *(int*)((byte*)_inStruct + 8) = 32; *(int*)((byte*)_inStruct + 12) = 0;
             _onInput(_vi.Pointer, r.Pointer, _inStruct, _onInputMi);
-            for (int i = 0; i < ViSaveLen; i++)
-                if (ViSaveFrom + i < _smoothFrom || ViSaveFrom + i >= _smoothTo) vi[ViSaveFrom + i] = save[i];
+            for (int i = 0; i < _saveLen; i++)
+                if (_saveFrom + i < _smoothFrom || _saveFrom + i >= _smoothTo) vi[_saveFrom + i] = save[i];
             var data = (uint*)(buf + 1); var w = (uint*)own.Ptr;
             w[1] = data[1]; w[2] = data[2]; w[3] = data[3];   // steering, throttle, brake
             LastSteer = *(float*)(data + 1);

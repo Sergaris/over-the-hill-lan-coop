@@ -5,6 +5,7 @@ Thresholds below are **[estimate]** unless stated otherwise.
 
 ## Status
 
+- **0.2.10** — Steam build 27479565 Supported (Winter Update); input offsets resolved by name; optional hooks match any recorded signature.
 - **0.2.9** — Steam build 26790649 Supported (Save Data Migration Update).
 - **0.2.8.1** — remote cars smoothed again (shared jitter pose); client slot 0 no longer assigned (empty world).
 - **0.2.8** — Steam build 26489201 Supported; smoother remote cars and winch; host brake lights no longer flicker; camera stays steady.

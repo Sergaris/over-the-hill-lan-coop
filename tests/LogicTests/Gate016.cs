@@ -162,5 +162,12 @@ static class Gate016
         Eq(CodeSig.Compute(x2, x2.Length, false) != CodeSig.Compute(x3, x3.Length, false), true, "sig: field offset change detected");
         var leafX = new byte[] { 0x48, 0x8B, 0x41, 0x78, 0xC3, 0xCC, 0xCC, 0x90 };
         Eq(CodeSig.Compute(leafX, leafX.Length, true).StartsWith("5:"), true, "sig: leaf stops after ret");
+
+        // optional hooks: a patched build may match either the previous or the new recorded signature
+        Eq(GateLogic.AnyOptionalSig("377:53b7fedf4d06f0ae", new[] { "443:3a9e07a876db51d1", "377:53b7fedf4d06f0ae" }), true, "optional sig: newer build signature accepted");
+        Eq(GateLogic.AnyOptionalSig("443:3a9e07a876db51d1", new[] { "443:3a9e07a876db51d1", "377:53b7fedf4d06f0ae" }), true, "optional sig: older build signature accepted");
+        Eq(GateLogic.AnyOptionalSig("1:dead", new[] { "443:3a9e07a876db51d1" }), false, "optional sig: unknown code rejected");
+        Eq(GateLogic.AnyOptionalSig("377:53b7fedf4d06f0ae", Array.Empty<string>()), false, "optional sig: no recorded signature rejected");
+        Eq(GateLogic.AnyOptionalSig(null, new[] { "377:53b7fedf4d06f0ae" }), false, "optional sig: missing probe rejected");
     }
 }

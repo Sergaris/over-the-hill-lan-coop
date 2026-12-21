@@ -1,7 +1,7 @@
 {
     "schema":  1,
     "mod":  "OTH-LAN",
-    "modVersion":  "0.2.9",
+    "modVersion":  "0.2.10",
     "steamAppId":  2929250,
     "bepinex":  {
                     "version":  "6.0.0-be.788+5b766a3",
@@ -386,6 +386,85 @@
                                            "OverlandSaver::SaveJson(string,string)":  "176:41a34aa4c2a1d55a",
                                            "FogOfWarManager::SaveFogOfWarTexture()":  "246:f8e498fbf232b732",
                                            "VehicleInput::OnInput(NetworkRunner,NetworkInput)":  "1531:518594dc2a8d3dfe",
+                                           "VehiclePhysics.VehicleBase::FixedUpdateNetwork()":  "95:8a042140c4f95e0e",
+                                           "VehicleWinchSystem::FixedUpdateNetwork()":  "222:0034f7c785c1ff00"
+                                       }
+                   },
+                   {
+                       "buildId":  "27479565",
+                       "label":  "Steam Winter Update 26.12.16_0e67476 (2026-12-17; BuildCheck vs 26790649: 8/9 required SAME; Initialize DIFF wrapper-only; NetworkInputData.Buttons 0x14; offsets kept from 26790649 / Fusion 2.1.3.0)",
+                       "unityVersion":  "6000.0.75f1",
+                       "fusionVersion":  "2.1.3.0",
+                       "files":  {
+                                     "GameAssembly.dll":  "f976f74d80cdf21f812c8d069fed389acdb4604368cefddd4f3d04c32ac39043",
+                                     "over the hill_Data/il2cpp_data/Metadata/global-metadata.dat":  "3881fcbccf6d981e978947549ff30758d948aaf5eb12b639d82ae75a6ff4d388"
+                                 },
+                       "rva":  {
+                                   "Fusion.NetworkRunner::StartGame(StartGameArgs)":  "0x1371F10",
+                                   "Fusion.NetworkRunner::Initialize(NetworkRunnerInitializeArgs)":  "0x1350660",
+                                   "Fusion.NetworkRunnerInitializeArgs::get_IsSinglePlayer()":  "0x13B8600",
+                                   "Fusion.Simulation::NetworkInit(INetSocket,NetAddress)":  "0x13A28C0",
+                                   "Fusion.NetworkRunner::Connect(NetAddress,byte[],byte[])":  "0x134F090",
+                                   "Fusion.Sockets.NetSocketNative::.ctor(NetSocketFlags)":  "0x1422350",
+                                   "Fusion.NetworkRunner::Simulation.ICallbacks.get_LocalPlayerRef()":  "0x1364730",
+                                   "Fusion.NetworkRunner::Simulation.ICallbacks.OnInternalConnectionAttempt(int,int,out bool,out NetAddress)":  "0x136A530",
+                                   "Fusion.Simulation::INetPeerGroupCallbacks.OnConnectionRequest(NetAddress,byte[],byte[])":  "0x13A5760"
+                               },
+                       "offsets":  {
+                                       "StartGameArgs.GameMode":  "0x0",
+                                       "StartGameArgs.ConnectionToken":  "0x168",
+                                       "StartGameArgs.PlayerUniqueId":  "0x170",
+                                       "StartGameArgs.SessionProperties":  "0x178",
+                                       "NetworkRunnerInitializeArgs.Address":  "0xC8",
+                                       "NetworkRunnerInitializeArgs.PlayerCount":  "0x108",
+                                       "NetworkRunnerInitializeArgs.SimulationMode":  "0x110",
+                                       "NetworkRunnerInitializeArgs.Config":  "0x128",
+                                       "Nullable\u003cNetAddress\u003e.hasValue":  "0x0",
+                                       "Nullable\u003cNetAddress\u003e.value":  "0x8",
+                                       "Nullable\u003cInt32\u003e.hasValue":  "0x0",
+                                       "Nullable\u003cInt32\u003e.value":  "0x4",
+                                       "Nullable\u003cSimulationModes\u003e.hasValue":  "0x0",
+                                       "Nullable\u003cSimulationModes\u003e.value":  "0x4",
+                                       "sizeof(NetAddress)":  "0x18"
+                                   },
+                       "codeSig":  {
+                                       "Fusion.NetworkRunner::StartGame(StartGameArgs)":  "326:d0eb75d4e97fe2c5",
+                                       "Fusion.NetworkRunner::Initialize(NetworkRunnerInitializeArgs)":  "7911:177dca290a838918",
+                                       "Fusion.NetworkRunnerInitializeArgs::get_IsSinglePlayer()":  "92:06ff98048133a5d9",
+                                       "Fusion.Simulation::NetworkInit(INetSocket,NetAddress)":  "1822:ef424ee4db9e057d",
+                                       "Fusion.NetworkRunner::Connect(NetAddress,byte[],byte[])":  "307:6b637564e82e0cf5",
+                                       "Fusion.Sockets.NetSocketNative::.ctor(NetSocketFlags)":  "12:cdac5a4911c2bc81",
+                                       "Fusion.NetworkRunner::Simulation.ICallbacks.get_LocalPlayerRef()":  "286:ede661aa5448744b",
+                                       "Fusion.NetworkRunner::Simulation.ICallbacks.OnInternalConnectionAttempt(int,int,out bool,out NetAddress)":  "143:11cf829cd7e77140",
+                                       "Fusion.Simulation::INetPeerGroupCallbacks.OnConnectionRequest(NetAddress,byte[],byte[])":  "112:5aec858a8707caa6"
+                                   },
+                       "optionalRva":  {
+                                           "FusionPlayer::BeforeClientPredictionReset()":  "0xD903C0",
+                                           "FusionPlayer::BeforeTick()":  "0xD904D0",
+                                           "Fusion.Sockets.NetSocketNative::Send":  "0x1422CE0",
+                                           "Fusion.Sockets.NetSocketNative::Receive":  "0x1422AE0",
+                                           "Fusion.Simulation+Client::RunClientSideResimulationLoop(int)":  "0x13C4D70",
+                                           "Fusion.Addons.Physics.NetworkRigidbody`2::Render()":  "0x25B0FC0",
+                                           "VehicleInput::OnInput(NetworkRunner,NetworkInput)":  "0xDB9040",
+                                           "OverlandSaver::SaveGame(bool)":  "0x961580",
+                                           "OverlandSaver::SaveSettings()":  "0x961950",
+                                           "OverlandSaver::SaveJson(string,string)":  "0x962200",
+                                           "FogOfWarManager::SaveFogOfWarTexture()":  "0x9503A0",
+                                           "VehiclePhysics.VehicleBase::FixedUpdateNetwork()":  "0xC306B0",
+                                           "VehicleWinchSystem::FixedUpdateNetwork()":  "0xE027E0"
+                                       },
+                       "optionalSig":  {
+                                           "FusionPlayer::BeforeClientPredictionReset()":  "241:c313fc7429c6c175",
+                                           "FusionPlayer::BeforeTick()":  "377:53b7fedf4d06f0ae",
+                                           "Fusion.Sockets.NetSocketNative::Send":  "380:0500eccc7ce24caa",
+                                           "Fusion.Sockets.NetSocketNative::Receive":  "511:c8e4f6defba9621a",
+                                           "Fusion.Simulation+Client::RunClientSideResimulationLoop(int)":  "483:c83042bc5b6b18b7",
+                                           "Fusion.Addons.Physics.NetworkRigidbody`2::Render()":  "188:24c1ed990912c04b",
+                                           "OverlandSaver::SaveGame(bool)":  "166:181745abeac8a0db",
+                                           "OverlandSaver::SaveSettings()":  "884:3f3500668b28e178",
+                                           "OverlandSaver::SaveJson(string,string)":  "176:41a34aa4c2a1d55a",
+                                           "FogOfWarManager::SaveFogOfWarTexture()":  "246:f8e498fbf232b732",
+                                           "VehicleInput::OnInput(NetworkRunner,NetworkInput)":  "1480:b41f83d8ac912add",
                                            "VehiclePhysics.VehicleBase::FixedUpdateNetwork()":  "95:8a042140c4f95e0e",
                                            "VehicleWinchSystem::FixedUpdateNetwork()":  "222:0034f7c785c1ff00"
                                        }

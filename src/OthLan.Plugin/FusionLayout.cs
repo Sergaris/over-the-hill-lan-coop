@@ -80,6 +80,34 @@ internal static unsafe class FusionLayout
         catch (MissingFieldException) { return -1; }
     }
 
+    const int FieldAttributeStatic = 0x10;
+
+    /// <summary>Optional instance-field span (offset and storage size). False when the class or field is missing or static.</summary>
+    public static bool TryFieldSpan(string asm, string ns, string cls, string field, out int offset, out int size)
+    {
+        offset = -1; size = 0;
+        try
+        {
+            var c = IL2CPP.GetIl2CppClass(asm, ns, cls);
+            if (c == IntPtr.Zero) return false;
+            var f = IL2CPP.il2cpp_class_get_field_from_name(c, field);
+            if (f == IntPtr.Zero) return false;
+            if ((IL2CPP.il2cpp_field_get_flags(f) & FieldAttributeStatic) != 0) return false;
+            offset = Offset(c, field, out _);
+            var type = IL2CPP.il2cpp_field_get_type(f);
+            var fc = IL2CPP.il2cpp_class_from_type(type);
+            if (fc == IntPtr.Zero) return false;
+            if (IL2CPP.il2cpp_class_is_valuetype(fc))
+            {
+                uint align = 0;
+                size = IL2CPP.il2cpp_class_value_size(fc, ref align);
+            }
+            else size = IntPtr.Size;
+            return offset >= 0 && size > 0;
+        }
+        catch { offset = -1; size = 0; return false; }
+    }
+
     static (int has, int val) NullableMembers(IntPtr owner, string field, string key)
     {
         Offset(owner, field, out var f);
